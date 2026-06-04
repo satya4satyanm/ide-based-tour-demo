@@ -111,8 +111,10 @@ export class TourEngine {
 
         // Move simulated cursor to the focused element when enabled
         if (this.config?.settings?.enableSimulatedCursor && this.simulatedCursor) {
+          this.highlighter.setCursorOnTarget(false);
           try {
             await this.simulatedCursor.moveTo(caption.targetSelector);
+            this.highlighter.setCursorOnTarget(true);
           } catch (e) {
             console.warn('Simulated cursor move failed:', e);
           }
@@ -199,7 +201,9 @@ export class TourEngine {
             const useSimulated =
               caption.action.useSimulatedCursor ?? this.config?.settings?.enableSimulatedCursor ?? false;
             if (useSimulated && this.simulatedCursor) {
+              this.highlighter.setCursorOnTarget(false);
               await this.simulatedCursor.moveToAndClick(caption.action.selector, { performClick: false });
+              this.highlighter.setCursorOnTarget(true);
             }
             await this.actionManager.clickElement(caption.action.selector, {
               delay: caption.action.delay,
@@ -347,12 +351,14 @@ export class TourEngine {
         this.cursorTracker.disable();
       }
       if (this.simulatedCursor) {
+        this.highlighter.setCursorOnTarget(false);
         this.simulatedCursor.hide();
       }
     });
 
     this.eventBus.on('tour:complete', () => {
       if (this.simulatedCursor) {
+        this.highlighter.setCursorOnTarget(false);
         this.simulatedCursor.hide();
       }
     });

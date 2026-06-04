@@ -1,5 +1,5 @@
 export interface HighlightOptions {
-  /** Pulse animation on the highlight overlay */
+  /** Pulse animation on the highlight */
   pulse?: boolean;
   /** Dim the rest of the page (spotlight) */
   dimRestOfPage?: boolean;
@@ -7,21 +7,25 @@ export interface HighlightOptions {
   arrow?: boolean;
 }
 
+const TARGET_CLASS = 'tour-highlight-target';
+const CURSOR_ON_CLASS = 'tour-highlight-cursor-on';
+const PULSE_CLASS = 'tour-highlight-pulse';
+
 /**
- * Highlighter creates overlay highlights for DOM elements.
- * Uses absolute positioning and auto-cleanup on module change.
+ * Highlighter elevates DOM elements during the tour with scale, tilt, and shadow.
+ * Layout is preserved (transform does not affect document flow).
  */
 export class Highlighter {
-  private overlay: HTMLElement | null = null;
   private dimOverlay: HTMLElement | null = null;
   private arrowEl: HTMLElement | null = null;
   private highlightedElement: HTMLElement | null = null;
   private highlightOptions: HighlightOptions = {};
+  private appliedClasses: string[] = [];
 
   /**
-   * Highlight a DOM element with an overlay
+   * Highlight a DOM element
    * @param selector - CSS selector for the element to highlight
-   * @param className - Optional CSS class name to apply to overlay
+   * @param className - Optional CSS class names to apply to the target element
    * @param options - Optional pulse, dimRestOfPage, arrow
    */
   highlight(selector: string, className?: string, options?: HighlightOptions): void {
@@ -39,54 +43,27 @@ export class Highlighter {
 
     this.injectHighlightStyles();
 
+    element.classList.add(TARGET_CLASS);
+    if (pulse) {
+      element.classList.add(PULSE_CLASS);
+    }
+    if (className) {
+      const extra = className.trim().split(/\s+/).filter(Boolean);
+      this.appliedClasses = extra;
+      element.classList.add(...extra);
+    }
+
     const rect = element.getBoundingClientRect();
-    const padding = 10;
-    const borderWidth = 10;
 
     // Dim rest of page (spotlight): transparent div at highlight rect, box-shadow fills the rest
     if (dimRestOfPage) {
       this.dimOverlay = document.createElement('div');
       this.dimOverlay.id = 'tour-highlight-dim';
       this.dimOverlay.className = 'tour-highlight-dim';
-      const pad = 8;
-      const left = rect.left - pad;
-      const top = rect.top - pad;
-      const w = rect.width + pad * 2;
-      const h = rect.height + pad * 2;
-      Object.assign(this.dimOverlay.style, {
-        position: 'fixed',
-        left: `${left}px`,
-        top: `${top}px`,
-        width: `${w}px`,
-        height: `${h}px`,
-        pointerEvents: 'none',
-        zIndex: '9998',
-        boxShadow: '0 0 0 9999px rgba(0,0,0,0.5)',
-      });
+      this.positionDimOverlay(rect);
       document.body.appendChild(this.dimOverlay);
       this.updateDimCutout();
     }
-
-    // Main highlight overlay
-    this.overlay = document.createElement('div');
-    this.overlay.style.position = 'absolute';
-    this.overlay.style.left = `${rect.left + window.scrollX - borderWidth - padding}px`;
-    this.overlay.style.top = `${rect.top + window.scrollY - borderWidth - padding}px`;
-    this.overlay.style.width = `${rect.width + (borderWidth * 2) + (padding * 2)}px`;
-    this.overlay.style.height = `${rect.height + (borderWidth * 2) + (padding * 2)}px`;
-    this.overlay.style.pointerEvents = 'none';
-    this.overlay.style.zIndex = '9999';
-    this.overlay.style.boxSizing = 'border-box';
-    this.overlay.style.border = `${borderWidth}px solid #ff0000`;
-    this.overlay.style.backgroundColor = 'rgba(255, 0, 0, 0.1)';
-    this.overlay.style.padding = `${padding}px`;
-    if (pulse) {
-      this.overlay.classList.add('tour-highlight-pulse');
-    }
-    if (className) {
-      this.overlay.classList.add(...className.trim().split(/\s+/));
-    }
-    document.body.appendChild(this.overlay);
 
     // Arrow pointing to target (from top-center of viewport downward)
     if (arrow) {
@@ -105,51 +82,92 @@ export class Highlighter {
         width: `${arrowSize * 2}px`,
         height: `${Math.max(20, tipY - fromY)}px`,
         pointerEvents: 'none',
-        zIndex: '9999',
+        zIndex: '10001',
       });
       this.arrowEl.innerHTML = `
         <svg viewBox="0 0 40 100" preserveAspectRatio="none" style="width:100%;height:100%;display:block;">
-          <defs><marker id="tour-arrowhead" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><polygon points="0,0 10,5 0,10" fill="#ff0000"/></marker></defs>
-          <line x1="20" y1="0" x2="20" y2="90" stroke="#ff0000" stroke-width="3" marker-end="url(#tour-arrowhead)"/>
+          <defs><marker id="tour-arrowhead" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><polygon points="0,0 10,5 0,10" fill="#3b82f6"/></marker></defs>
+          <line x1="20" y1="0" x2="20" y2="90" stroke="#3b82f6" stroke-width="3" marker-end="url(#tour-arrowhead)"/>
         </svg>
       `;
       document.body.appendChild(this.arrowEl);
       this.updateArrowPosition();
     }
 
-    this.updatePosition();
-    window.addEventListener('scroll', this.updatePosition);
+    window.addEventListener('scroll', this.updatePosition, true);
     window.addEventListener('resize', this.updatePosition);
   }
 
+  private positionDimOverlay(rect: DOMRect): void {
+    if (!this.dimOverlay) return;
+    const pad = 12;
+    const left = rect.left - pad;
+    const top = rect.top - pad;
+    const w = rect.width + pad * 2;
+    const h = rect.height + pad * 2;
+    Object.assign(this.dimOverlay.style, {
+      position: 'fixed',
+      left: `${left}px`,
+      top: `${top}px`,
+      width: `${w}px`,
+      height: `${h}px`,
+      pointerEvents: 'none',
+      zIndex: '9998',
+      boxShadow: '0 0 0 9999px rgba(0,0,0,0.5)',
+      borderRadius: '8px',
+    });
+  }
+
   private injectHighlightStyles(): void {
-    if (document.getElementById('tour-highlight-styles')) return;
-    const style = document.createElement('style');
-    style.id = 'tour-highlight-styles';
+    let style = document.getElementById('tour-highlight-styles') as HTMLStyleElement | null;
+    if (!style) {
+      style = document.createElement('style');
+      style.id = 'tour-highlight-styles';
+      document.head.appendChild(style);
+    }
+    // Always refresh rules so hot reload / rebuild picks up style changes
     style.textContent = `
-      @keyframes tour-highlight-pulse-keyframes {
-        0%, 100% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.4); }
-        50% { box-shadow: 0 0 0 12px rgba(255, 0, 0, 0); }
+      .${TARGET_CLASS} {
+        position: relative;
+        z-index: 10000;
+        box-sizing: border-box;
+        transform: scale(1.06);
+        transform-origin: center center;
+        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.28);
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       }
-      .tour-highlight-pulse {
+      .${TARGET_CLASS}.${CURSOR_ON_CLASS} {
+        transform: scale(1.06) rotate(-2deg);
+      }
+      .${TARGET_CLASS}.${CURSOR_ON_CLASS}::after {
+        content: '';
+        position: absolute;
+        inset: -3px;
+        border: 3px solid #000;
+        border-radius: inherit;
+        pointer-events: none;
+        z-index: 1;
+        box-sizing: border-box;
+      }
+      @keyframes tour-highlight-pulse-keyframes {
+        0%, 100% {
+          box-shadow: 0 3px 6px rgba(0, 0, 0, 0.28);
+        }
+        50% {
+          box-shadow: 0 4px 10px rgba(0, 0, 0, 0.36);
+        }
+      }
+      .${TARGET_CLASS}.${PULSE_CLASS} {
         animation: tour-highlight-pulse-keyframes 1.5s ease-in-out infinite;
       }
     `;
-    document.head.appendChild(style);
   }
 
   private updateDimCutout(): void {
     if (!this.dimOverlay || !this.highlightedElement) return;
     const rect = this.highlightedElement.getBoundingClientRect();
-    const pad = 8;
-    const left = rect.left - pad;
-    const top = rect.top - pad;
-    const w = rect.width + pad * 2;
-    const h = rect.height + pad * 2;
-    this.dimOverlay.style.left = `${left}px`;
-    this.dimOverlay.style.top = `${top}px`;
-    this.dimOverlay.style.width = `${w}px`;
-    this.dimOverlay.style.height = `${h}px`;
+    this.positionDimOverlay(rect);
   }
 
   private updateArrowPosition(): void {
@@ -164,35 +182,44 @@ export class Highlighter {
   }
 
   /**
-   * Update overlay position (called on scroll/resize)
+   * Update dim/arrow position (called on scroll/resize)
    */
   private updatePosition = (): void => {
     if (!this.highlightedElement) return;
-
-    const rect = this.highlightedElement.getBoundingClientRect();
-    const padding = 10;
-    const borderWidth = 10;
-
-    if (this.overlay) {
-      this.overlay.style.left = `${rect.left + window.scrollX - borderWidth - padding}px`;
-      this.overlay.style.top = `${rect.top + window.scrollY - borderWidth - padding}px`;
-      this.overlay.style.width = `${rect.width + (borderWidth * 2) + (padding * 2)}px`;
-      this.overlay.style.height = `${rect.height + (borderWidth * 2) + (padding * 2)}px`;
-    }
     this.updateDimCutout();
     this.updateArrowPosition();
   };
 
   /**
+   * Apply or remove tilt. Call with true only after the simulated cursor has arrived on this element.
+   */
+  setCursorOnTarget(active: boolean): void {
+    if (!this.highlightedElement) return;
+    if (active) {
+      this.highlightedElement.classList.add(CURSOR_ON_CLASS);
+    } else {
+      this.highlightedElement.classList.remove(CURSOR_ON_CLASS);
+    }
+  }
+
+  private removeTargetStyles(): void {
+    if (!this.highlightedElement) return;
+    this.highlightedElement.classList.remove(
+      TARGET_CLASS,
+      CURSOR_ON_CLASS,
+      PULSE_CLASS,
+      ...this.appliedClasses
+    );
+    this.appliedClasses = [];
+  }
+
+  /**
    * Clear the current highlight
    */
   clear(): void {
-    window.removeEventListener('scroll', this.updatePosition);
+    window.removeEventListener('scroll', this.updatePosition, true);
     window.removeEventListener('resize', this.updatePosition);
-    if (this.overlay) {
-      this.overlay.remove();
-      this.overlay = null;
-    }
+    this.removeTargetStyles();
     if (this.dimOverlay) {
       this.dimOverlay.remove();
       this.dimOverlay = null;
@@ -217,7 +244,6 @@ export class Highlighter {
    * @returns True if highlighting is active
    */
   isHighlighting(): boolean {
-    return this.overlay !== null;
+    return this.highlightedElement !== null;
   }
 }
-

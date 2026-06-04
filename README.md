@@ -118,8 +118,8 @@ Manages caption lifecycle:
 ### Highlighter
 
 DOM element highlighting:
-- Creates overlay highlights via absolute positioning
-- Auto-updates on scroll/resize
+- Elevates the target with scale, tilt, and drop shadow (layout unchanged)
+- Auto-updates dim/arrow on scroll/resize
 - Auto-cleanup on module change
 
 ## Usage Example
