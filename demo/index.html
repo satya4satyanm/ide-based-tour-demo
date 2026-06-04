@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tour Runtime Demo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background: #f5f5f5;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      color: #2563eb;
+      margin-bottom: 10px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-start {
+      background: #10b981;
+      color: white;
+    }
+
+    .btn-pause {
+      background: #f59e0b;
+      color: white;
+    }
+
+    .btn-resume {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .btn-stop {
+      background: #ef4444;
+      color: white;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .card h2 {
+      color: #1f2937;
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+
+    .card p {
+      color: #6b7280;
+      margin-bottom: 10px;
+    }
+
+    .card ul {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .card li {
+      padding: 8px 0;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .card li:last-child {
+      border-bottom: none;
+    }
+
+    .status {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .status-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .status-item:last-child {
+      border-bottom: none;
+    }
+
+    .status-label {
+      font-weight: 500;
+      color: #6b7280;
+    }
+
+    .status-value {
+      color: #1f2937;
+      font-weight: 600;
+    }
+
+    .log {
+      background: #1f2937;
+      color: #10b981;
+      padding: 15px;
+      border-radius: 8px;
+      font-family: 'Monaco', 'Courier New', monospace;
+      font-size: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .log-entry {
+      margin-bottom: 5px;
+      padding: 5px;
+      border-left: 3px solid #10b981;
+      padding-left: 10px;
+    }
+
+    .log-entry.error {
+      border-left-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    .log-entry.warning {
+      border-left-color: #f59e0b;
+      color: #fcd34d;
+    }
+
+    /* Demo elements to highlight */
+    #demo-button-1 {
+      background: #3b82f6;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 10px 0;
+    }
+
+    #demo-button-2 {
+      background: #10b981;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 10px 0;
+    }
+
+    #demo-input {
+      padding: 10px;
+      border: 2px solid #e5e7eb;
+      border-radius: 6px;
+      font-size: 14px;
+      width: 100%;
+      max-width: 300px;
+      margin: 10px 0;
+    }
+
+    #demo-input:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🎯 Tour Runtime Demo</h1>
+      <p>Framework-agnostic product tour demonstration</p>
+      <p style="font-size: 14px; color: #666; margin-top: 5px;">
+        Captions advance automatically when text-to-speech finishes reading them.
+      </p>
+      <div class="controls">
+        <button id="btn-start" class="btn-start">Start Tour</button>
+        <button id="btn-pause" class="btn-pause" disabled>Pause</button>
+        <button id="btn-resume" class="btn-resume" disabled>Resume</button>
+        <button id="btn-stop" class="btn-stop" disabled>Stop</button>
+      </div>
+      <div style="margin-top: 15px;">
+        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+          <input type="checkbox" id="enable-video-recording" />
+          <span>Enable video recording (exports automatically when tour completes)</span>
+        </label>
+        <p id="video-status" style="margin-top: 10px; font-size: 14px; color: #666;"></p>
+        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin-top: 10px;">
+          <input type="checkbox" id="enable-text-to-speech" checked />
+          <span>Enable text-to-speech (speaks captions automatically)</span>
+        </label>
+        <p id="tts-status" style="margin-top: 10px; font-size: 14px; color: #666;"></p>
+        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e5e7eb;">
+          <h3 style="font-size: 14px; margin-bottom: 10px; color: #1f2937;">✨ New Features</h3>
+          <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin-top: 8px;">
+            <input type="checkbox" id="enable-cursor-tracking" />
+            <span>Enable cursor tracking & click highlighting</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin-top: 8px;">
+            <input type="checkbox" id="enable-countdown" checked />
+            <span>Show countdown timer before tour starts</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin-top: 8px;">
+            <input type="checkbox" id="enable-zoom" />
+            <span>Enable zoom functionality</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin-top: 8px;">
+            <input type="checkbox" id="enable-simulated-cursor" checked />
+            <span>Simulated cursor (move to target then click, for demo video)</span>
+          </label>
+          <div style="margin-top: 10px;">
+            <label style="display: flex; align-items: center; gap: 10px;">
+              <span style="font-size: 14px; color: #666;">Countdown seconds:</span>
+              <input type="number" id="countdown-seconds" value="3" min="1" max="10" style="width: 60px; padding: 5px; border: 1px solid #e5e7eb; border-radius: 4px;" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="status" id="status">
+      <div class="status-item">
+        <span class="status-label">Tour State:</span>
+        <span class="status-value" id="state">IDLE</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Current Module:</span>
+        <span class="status-value" id="module">-</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Current Caption:</span>
+        <span class="status-value" id="caption">-</span>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="card">
+        <h2>Feature 1: Buttons</h2>
+        <p>Interactive buttons for user actions</p>
+        <button id="demo-button-1" onclick="alert('Primary Action clicked!')">Primary Action</button>
+        <button id="demo-button-2" onclick="alert('Secondary Action clicked!')">Secondary Action</button>
+        <div id="button-text-display" style="margin-top: 15px; padding: 10px; background: #f3f4f6; border-radius: 6px;">
+          <strong>Button Text:</strong> <span id="button-text-content">Click a button to see its text</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Feature 2: Input Fields</h2>
+        <p>Form inputs for data entry</p>
+        <input type="text" id="demo-input" placeholder="Enter your name">
+      </div>
+
+      <div class="card">
+        <h2>Feature 2b: Select & Checkbox</h2>
+        <p>Dropdown and checkbox simulation</p>
+        <label style="display: block; margin: 10px 0;">
+          <span style="display: block; font-size: 12px; color: #6b7280; margin-bottom: 4px;">Choose option:</span>
+          <select id="demo-select" style="padding: 8px 12px; border: 2px solid #e5e7eb; border-radius: 6px; min-width: 180px;">
+            <option value="">— Select —</option>
+            <option value="a">Option A</option>
+            <option value="b">Option B</option>
+            <option value="c">Option C</option>
+          </select>
+        </label>
+        <label style="display: flex; align-items: center; gap: 8px; margin-top: 12px; cursor: pointer;">
+          <input type="checkbox" id="demo-checkbox" />
+          <span>I agree to the terms</span>
+        </label>
+      </div>
+
+      <div class="card" id="features-list">
+        <h2>Feature 3: Information</h2>
+        <p>Important information about the product</p>
+        <ul>
+          <li>✅ Framework-agnostic</li>
+          <li>✅ CSS-independent</li>
+          <li>✅ Human-approved captions</li>
+          <li>✅ Deterministic execution</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Event Log</h2>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    // Try to import from dist (built) first, fallback to src (requires TypeScript bundler)
+    let TourEngine;
+    try {
+      // Try built version first (after running: npm run build)
+      const module = await import('../dist/core/index.js');
+      TourEngine = module.TourEngine;
+    } catch (e) {
+      // Fallback to source (won't work in browser without bundler)
+      console.warn('Built version not found. Trying source (may not work in browser).');
+      console.warn('Please build first: npm install && npm run build');
+      try {
+        const module = await import('../src/core/index.js');
+        TourEngine = module.TourEngine;
+      } catch (e2) {
+        alert('Failed to load TourEngine.\n\nPlease build the project first:\n1. npm install\n2. npm run build\n\nThen refresh this page.');
+        throw e2;
+      }
+    }
+
+    // Tour configuration
+    // Note: Caption durations are now fallback minimums. Captions advance automatically
+    // when text-to-speech finishes reading them. Duration is only used as a timeout
+    // if TTS is disabled or fails.
+    const tourConfig = {
+      id: 'demo-tour',
+      name: 'Demo Product Tour',
+      version: '1.0.0',
+      settings: {
+        enableCursorTracking: false, // Will be set from checkbox
+        enableCountdown: true,
+        countdownSeconds: 3,
+        enableZoom: false, // Will be set from checkbox
+        enableSimulatedCursor: true, // Simulated cursor for demo video (move to target then click)
+        ui: {
+          showStepNumbers: true,
+          showProgressBar: true,
+          cssVariables: {
+            '--tour-caption-bg': 'rgba(17, 24, 39, 0.92)',
+            '--tour-caption-color': '#ffffff',
+            '--tour-module-bg': 'rgba(37, 99, 235, 0.92)',
+            '--tour-module-color': '#ffffff',
+            '--tour-watermark-bg': 'rgba(0, 0, 0, 0.45)',
+            '--tour-watermark-color': 'rgba(255, 255, 255, 0.92)',
+          },
+          watermark: {
+            enabled: true,
+            text: 'Generated with IDE Tour Demo',
+            position: 'bottom-right',
+            opacity: 0.75,
+          }
+        }
+      },
+      modules: [
+        {
+          id: 'module-1',
+          name: 'Introduction',
+          captions: [
+            {
+              id: 'caption-1',
+              text: 'Welcome to the Tour Runtime Demo! This tour will guide you through the features.',
+              duration: 3000,
+              approved: true,
+              approvedBy: 'demo@example.com',
+              approvedAt: new Date().toISOString()
+            },
+            {
+              id: 'caption-2',
+              text: 'Let\'s start by exploring the interactive buttons. The arrow points to the target.',
+              targetSelector: '#demo-button-1',
+              duration: 3000,
+              approved: true,
+              approvedBy: 'demo@example.com',
+              approvedAt: new Date().toISOString(),
+              waitForSelector: '#demo-button-1',
+              waitTimeout: 3000,
+              highlight: { arrow: true },
+            }
+          ]
+        },
+        {
+          id: 'module-2',
+          name: 'Buttons Module',
+          captions: [
+            {
+              id: 'caption-3',
+              text: 'This is a primary action button. Watch the simulated cursor move here and click.',
+              targetSelector: '#demo-button-1',
+              duration: 3500,
+              approved: true,
+              approvedBy: 'demo@example.com',
+              approvedAt: new Date().toISOString(),
+              highlight: { pulse: true },
+              action: {
+                type: 'click',
+                selector: '#demo-button-1',
+                delay: 1000,
+                waitAfter: 500,
+                useSimulatedCursor: true,
+              },
+              readText: {
+                selector: '#demo-button-1',
+                prefix: 'The button text is: ',
+                suffix: '. This text was read from the element.'
+              }
+            },
+            {
+              id: 'caption-4',
+              text: 'Now let me click the secondary action button to show you how it works.',
+              targetSelector: '#demo-button-2',
+              duration: 3500,
+              approved: true,
+              approvedBy: 'demo@example.com',
+              approvedAt: new Date().toISOString(),
+              action: {
+                type: 'click',
+                selector: '#demo-button-2',
+                delay: 1000,
+                waitAfter: 500
+              },
+              readText: {
+                selector: '#demo-button-2',
+                prefix: 'The button text is: ',
+                suffix: '. This text was read from the element.'
+              }
+            }
+          ]
+        },
+        {
+          id: 'module-3',
+          name: 'Input Module',
+          captions: [
+            {
+              id: 'caption-5',
+              text: 'Here\'s an input field where users can enter their information. Watch as I fill it with an example name: John Doe.',
+              targetSelector: '#demo-input',
+              duration: 5000,
+              approved: true,
+              approvedBy: 'demo@example.com',
+              approvedAt: new Date().toISOString(),
+              fillInput: {
+                value: 'John Doe',
+                animationSpeed: 80,
+                triggerEvents: true,
+                focus: true,
+                clearFirst: true
+              }
+            }
+          ]
+        },
+        {
+          id: 'module-3a',
+          name: 'Select & Checkbox',
+          captions: [
+            {
+              id: 'caption-5a',
+              text: 'We can set a dropdown to a specific option, e.g. Option B.',
+              targetSelector: '#demo-select',
+              duration: 3500,
+              approved: true,
+              approvedBy: 'demo@example.com',
+              approvedAt: new Date().toISOString(),
+              fillSelect: { selector: '#demo-select', value: 'b', triggerEvents: true },
+            },
+            {
+              id: 'caption-5a2',
+              text: 'And we can check a checkbox to simulate user agreement.',
+              targetSelector: '#demo-checkbox',
+              duration: 3000,
+              approved: true,
+              approvedBy: 'demo@example.com',
+              approvedAt: new Date().toISOString(),
+              fillCheckbox: { selector: '#demo-checkbox', checked: true, triggerEvents: true },
+            }
+          ]
+        },
+        {
+          id: 'module-3b',
+          name: 'API Call Demo',
+          captions: [
+            {
+              id: 'caption-5b',
+              text: 'Now let me demonstrate an API call. I will simulate fetching user data from the server.',
+              duration: 4000,
+              approved: true,
+              approvedBy: 'demo@example.com',
+              approvedAt: new Date().toISOString(),
+              action: {
+                type: 'api',
+                apiCall: {
+                  name: 'Fetch User Data',
+                  url: '/api/users/123',
+                  method: 'GET',
+                  delay: 1500,
+                  response: {
+                    success: true,
+                    data: {
+                      id: 123,
+                      name: 'John Doe',
+                      email: 'john@example.com',
+                      role: 'Developer'
+                    }
+                  },
+                  displayDuration: 4000
+                }
+              }
+            }
+          ]
+        },
+        {
+          id: 'module-4',
+          name: 'Features Overview',
+          captions: [
+            {
+              id: 'caption-6',
+              text: 'Here are the supported features. The rest of the page is dimmed to focus attention.',
+              targetSelector: '#features-list',
+              duration: 3500,
+              approved: true,
+              approvedBy: 'demo@example.com',
+              approvedAt: new Date().toISOString(),
+              highlight: { dimRestOfPage: true },
+            }
+          ]
+        },
+        {
+          id: 'module-5',
+          name: 'Conclusion',
+          captions: [
+            {
+              id: 'caption-7',
+              text: 'That\'s the end of the tour! The runtime is working perfectly.',
+              duration: 2500,
+              approved: true,
+              approvedBy: 'demo@example.com',
+              approvedAt: new Date().toISOString()
+            }
+          ]
+        }
+      ]
+    };
+
+    // Initialize tour engine
+    const engine = new TourEngine();
+    
+    // UI elements - MUST be defined before any functions that use them
+    const btnStart = document.getElementById('btn-start');
+    const btnPause = document.getElementById('btn-pause');
+    const btnResume = document.getElementById('btn-resume');
+    const btnStop = document.getElementById('btn-stop');
+    const stateEl = document.getElementById('state');
+    const moduleEl = document.getElementById('module');
+    const captionEl = document.getElementById('caption');
+    const logEl = document.getElementById('log');
+    const videoStatusEl = document.getElementById('video-status');
+    const enableVideoCheckbox = document.getElementById('enable-video-recording');
+    const ttsStatusEl = document.getElementById('tts-status');
+    const enableTTSCheckbox = document.getElementById('enable-text-to-speech');
+    const enableCursorTrackingCheckbox = document.getElementById('enable-cursor-tracking');
+    const enableCountdownCheckbox = document.getElementById('enable-countdown');
+    const enableZoomCheckbox = document.getElementById('enable-zoom');
+    const enableSimulatedCursorCheckbox = document.getElementById('enable-simulated-cursor');
+    const countdownSecondsInput = document.getElementById('countdown-seconds');
+
+    // Logging function
+    function log(message, type = 'info') {
+      const entry = document.createElement('div');
+      entry.className = `log-entry ${type}`;
+      entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+      logEl.appendChild(entry);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+    
+    // Load audio file map if available
+    async function loadAudioFileMap() {
+      try {
+        const audioMapPath = './audio/demo-tour-audio-map.json';
+        const response = await fetch(audioMapPath);
+        if (response.ok) {
+          const audioMap = await response.json();
+          const ttsManager = engine.getTextToSpeechManager();
+          if (ttsManager) {
+            // Convert relative paths to absolute paths
+            const basePath = new URL(audioMapPath, window.location.href).href.replace(/[^/]*$/, '');
+            const resolvedMap = {};
+            const readTextMap = {};
+            
+            for (const [captionId, audioPath] of Object.entries(audioMap)) {
+              const resolvedPath = new URL(audioPath, basePath).href;
+              // Separate readText audio files (ending with -readtext)
+              if (captionId.endsWith('-readtext')) {
+                readTextMap[captionId] = resolvedPath;
+              } else {
+                resolvedMap[captionId] = resolvedPath;
+              }
+            }
+            
+            ttsManager.setAudioFileMap(resolvedMap);
+            if (Object.keys(readTextMap).length > 0) {
+              ttsManager.setReadTextAudioFileMap(readTextMap);
+              log(`✅ Loaded ${Object.keys(readTextMap).length} readText audio files`, 'info');
+            }
+            log('✅ Loaded audio file map', 'info');
+            ttsStatusEl.textContent = '✅ Pre-generated audio files loaded';
+            ttsStatusEl.style.color = '#10b981';
+          }
+        } else {
+          log('ℹ️ Audio file map not found, using Web Speech API fallback', 'info');
+        }
+      } catch (error) {
+        log(`ℹ️ Could not load audio file map: ${error.message}`, 'info');
+        log('ℹ️ Using Web Speech API fallback', 'info');
+      }
+    }
+    
+    // Update tour config based on checkboxes before initializing
+    function updateTourConfig() {
+      const ui = tourConfig.settings?.ui;
+      tourConfig.settings = {
+        enableCursorTracking: enableCursorTrackingCheckbox.checked,
+        enableCountdown: enableCountdownCheckbox.checked,
+        countdownSeconds: parseInt(countdownSecondsInput.value) || 3,
+        enableZoom: enableZoomCheckbox.checked,
+        enableSimulatedCursor: enableSimulatedCursorCheckbox.checked,
+        ui,
+      };
+      engine.initialize(tourConfig);
+    }
+    
+    // Initialize with default config
+    updateTourConfig();
+    
+    // Load audio file map after initialization
+    loadAudioFileMap();
+    
+    // Check TTS support and update UI
+    try {
+      const { TextToSpeechManager } = await import('../dist/core/index.js');
+      if (TextToSpeechManager.isSupported()) {
+        ttsStatusEl.textContent = '✅ Text-to-speech is available';
+        ttsStatusEl.style.color = '#10b981';
+      } else {
+        ttsStatusEl.textContent = '❌ Text-to-speech not supported in this browser';
+        ttsStatusEl.style.color = '#ef4444';
+        enableTTSCheckbox.disabled = true;
+        enableTTSCheckbox.checked = false;
+      }
+    } catch (error) {
+      ttsStatusEl.textContent = '⚠️ Could not check TTS support';
+      ttsStatusEl.style.color = '#f59e0b';
+    }
+
+    // Update UI state
+    function updateUI() {
+      const state = engine.getState();
+      stateEl.textContent = state;
+      
+      const module = engine.getCurrentModule();
+      moduleEl.textContent = module ? module.name : '-';
+      
+      // Caption info will be updated via events
+      if (!captionEl.dataset.currentCaption) {
+        captionEl.textContent = '-';
+      }
+
+      // Update button states
+      btnStart.disabled = state !== 'INITIALIZED' && state !== 'STOPPED' && state !== 'COMPLETED';
+      btnPause.disabled = state !== 'RUNNING';
+      btnResume.disabled = state !== 'PAUSED';
+      btnStop.disabled = state === 'IDLE' || state === 'STOPPED' || state === 'COMPLETED';
+    }
+
+    // Event listeners
+    engine.getEventBus().on('tour:init', (payload) => {
+      log(`Tour initialized: ${payload.tourId}`, 'info');
+      updateUI();
+    });
+
+    engine.getEventBus().on('tour:start', (payload) => {
+      log(`Tour started: ${payload.tourId}`, 'info');
+      updateUI();
+    });
+
+    engine.getEventBus().on('tour:pause', (payload) => {
+      log(`Tour paused: ${payload.tourId}`, 'warning');
+      updateUI();
+    });
+
+    engine.getEventBus().on('tour:resume', (payload) => {
+      log(`Tour resumed: ${payload.tourId}`, 'info');
+      updateUI();
+    });
+
+    engine.getEventBus().on('tour:stop', (payload) => {
+      log(`Tour stopped: ${payload.tourId}`, 'warning');
+      updateUI();
+    });
+
+    engine.getEventBus().on('tour:complete', (payload) => {
+      log(`Tour completed: ${payload.tourId}`, 'info');
+      log('You can restart the tour by clicking "Start Tour" again.', 'info');
+      updateUI();
+    });
+
+    engine.getEventBus().on('tour:restart', (payload) => {
+      log(`Tour restarting: ${payload.tourId}`, 'info');
+      updateUI();
+    });
+
+    engine.getEventBus().on('input:fill:start', (payload) => {
+      log(`📝 Starting to fill input field: ${payload.selector} with value: "${payload.value}"`, 'info');
+    });
+
+    engine.getEventBus().on('input:fill:complete', (payload) => {
+      log(`✅ Input field filled successfully: ${payload.selector}`, 'info');
+    });
+
+    engine.getEventBus().on('input:fill:error', (payload) => {
+      log(`❌ Error filling input field: ${payload.selector} - ${payload.error.message}`, 'error');
+    });
+
+    engine.getEventBus().on('module:start', (payload) => {
+      log(`Module started: ${payload.module.name}`, 'info');
+      updateUI();
+    });
+
+    engine.getEventBus().on('module:complete', (payload) => {
+      log(`Module completed: ${payload.moduleId}`, 'info');
+      updateUI();
+    });
+
+    engine.getEventBus().on('caption:show', (payload) => {
+      log(`Caption shown: ${payload.caption.text.substring(0, 50)}...`, 'info');
+      captionEl.textContent = payload.caption.text.substring(0, 60) + '...';
+      captionEl.dataset.currentCaption = payload.caption.id;
+      updateUI();
+    });
+
+    engine.getEventBus().on('caption:complete', (payload) => {
+      log(`Caption completed: ${payload.captionId}`, 'info');
+      if (captionEl.dataset.currentCaption === payload.captionId) {
+        captionEl.textContent = '-';
+        delete captionEl.dataset.currentCaption;
+      }
+      updateUI();
+    });
+
+    engine.getEventBus().on('countdown:start', (payload) => {
+      log(`Countdown started: ${payload.seconds} seconds`, 'info');
+    });
+
+    engine.getEventBus().on('countdown:complete', () => {
+      log('Countdown complete - tour starting!', 'info');
+    });
+
+    engine.getEventBus().on('cursor:click', (payload) => {
+      log(`Cursor clicked at (${payload.x}, ${payload.y})`, 'info');
+    });
+
+    engine.getEventBus().on('zoom:start', (payload) => {
+      log(`Zoom started on ${payload.selector} at ${payload.level}x`, 'info');
+    });
+
+    engine.getEventBus().on('error', (payload) => {
+      log(`Error: ${payload.error.message}`, 'error');
+      if (payload.context?.action?.startsWith('video:')) {
+        // Enhanced error display with diagnostics
+        let errorMessage = payload.error.message;
+        
+        // Add helpful context based on error reason
+        if (payload.context?.reason) {
+          const reason = payload.context.reason;
+          if (reason === 'recording_never_started') {
+            errorMessage += '\n💡 Tip: Make sure video recording is enabled before starting the tour.';
+          } else if (reason === 'recording_not_active') {
+            errorMessage += '\n💡 Tip: The browser may have denied screen recording permission. Check browser settings.';
+          } else if (reason === 'no_chunks') {
+            errorMessage += '\n💡 Tip: Recording may have ended too quickly or permission was denied.';
+            // Log diagnostics to console for debugging
+            if (payload.context.diagnostics) {
+              console.error('Video recording diagnostics:', payload.context.diagnostics);
+            }
+          } else if (reason === 'start_failed') {
+            if (payload.context.errorName === 'NotAllowedError' || payload.context.errorName === 'PermissionDeniedError') {
+              errorMessage += '\n💡 Tip: Please allow screen sharing when prompted by your browser.';
+            } else if (payload.context.errorName === 'AbortError') {
+              errorMessage += '\n💡 Tip: Screen sharing was cancelled. Please try again and select a screen/window to share.';
+            }
+          }
+        }
+        
+        videoStatusEl.innerHTML = `❌ ${errorMessage.replace(/\n/g, '<br>')}`;
+        videoStatusEl.style.color = '#ef4444';
+        videoStatusEl.style.fontWeight = 'normal';
+      }
+      updateUI();
+    });
+
+    engine.getEventBus().on('video:export', (payload) => {
+      log(`Video exported: ${payload.fileName}`, 'info');
+      videoStatusEl.textContent = `✅ Video exported: ${payload.fileName}`;
+      videoStatusEl.style.color = '#10b981';
+    });
+
+    engine.getEventBus().on('video:start', () => {
+      log('Video recording started', 'info');
+      videoStatusEl.textContent = '🔴 Recording in progress...';
+      videoStatusEl.style.color = '#ef4444';
+    });
+
+    engine.getEventBus().on('video:stop', () => {
+      log('Video recording stopped', 'info');
+      videoStatusEl.textContent = '⏹️ Recording stopped';
+      videoStatusEl.style.color = '#666';
+    });
+
+    engine.getEventBus().on('video:warning', (payload) => {
+      log(`⚠️ ${payload.message}`, 'warning');
+      videoStatusEl.innerHTML = `⚠️ <strong>${payload.message}</strong>`;
+      videoStatusEl.style.color = '#f59e0b';
+      videoStatusEl.style.fontWeight = 'bold';
+    });
+
+    // Button handlers
+    btnStart.addEventListener('click', async () => {
+      try {
+        await engine.start();
+      } catch (error) {
+        log(`Failed to start tour: ${error.message}`, 'error');
+      }
+    });
+
+    btnPause.addEventListener('click', () => {
+      try {
+        engine.pause();
+      } catch (error) {
+        log(`Failed to pause tour: ${error.message}`, 'error');
+      }
+    });
+
+    btnResume.addEventListener('click', () => {
+      try {
+        engine.resume();
+      } catch (error) {
+        log(`Failed to resume tour: ${error.message}`, 'error');
+      }
+    });
+
+    btnStop.addEventListener('click', () => {
+      engine.stop();
+    });
+
+    // Handle video recording checkbox
+    enableVideoCheckbox.addEventListener('change', (e) => {
+      const enabled = e.target.checked;
+      try {
+        engine.setVideoRecordingEnabled(enabled, {
+          videoFileName: 'demo-tour',
+          // Tab audio is automatically captured (includes TTS audio)
+          includeMicrophone: false, // Set to true if you want microphone audio too
+        });
+        if (!enabled) {
+          videoStatusEl.textContent = '';
+        } else {
+          videoStatusEl.innerHTML = '✅ <strong>Ready to record:</strong><br>' +
+            '1. When the dialog appears, select the <strong>current Chrome TAB</strong> (it should be visible in the list)<br>' +
+            '2. Tab audio will be automatically captured (includes TTS audio)<br>' +
+            '3. Recording will ONLY start after you select a tab and click "Share"<br>' +
+            '<small>💡 The current application tab should now be visible in the dialog.</small>';
+          videoStatusEl.style.color = '#10b981';
+        }
+      } catch (error) {
+        videoStatusEl.textContent = `❌ ${error.message}`;
+        videoStatusEl.style.color = '#ef4444';
+        enableVideoCheckbox.checked = false;
+        log(`Failed to enable video recording: ${error.message}`, 'error');
+      }
+    });
+
+    // Handle text-to-speech checkbox
+    enableTTSCheckbox.addEventListener('change', async (e) => {
+      const enabled = e.target.checked;
+      try {
+        const { TextToSpeechManager } = await import('../dist/core/index.js');
+        if (!TextToSpeechManager.isSupported()) {
+          throw new Error('Text-to-speech is not supported in this browser');
+        }
+        engine.setTextToSpeechEnabled(enabled);
+        if (enabled) {
+          ttsStatusEl.textContent = '🔊 Text-to-speech enabled';
+          ttsStatusEl.style.color = '#10b981';
+          log('Text-to-speech enabled', 'info');
+        } else {
+          ttsStatusEl.textContent = '🔇 Text-to-speech disabled';
+          ttsStatusEl.style.color = '#666';
+          log('Text-to-speech disabled', 'info');
+        }
+      } catch (error) {
+        ttsStatusEl.textContent = `❌ ${error.message}`;
+        ttsStatusEl.style.color = '#ef4444';
+        enableTTSCheckbox.checked = false;
+        log(`Failed to toggle text-to-speech: ${error.message}`, 'error');
+      }
+    });
+
+    // Handle cursor tracking checkbox
+    enableCursorTrackingCheckbox.addEventListener('change', (e) => {
+      const enabled = e.target.checked;
+      try {
+        engine.setCursorTrackingEnabled(enabled);
+        updateTourConfig();
+        log(`Cursor tracking ${enabled ? 'enabled' : 'disabled'}`, 'info');
+      } catch (error) {
+        log(`Failed to toggle cursor tracking: ${error.message}`, 'error');
+        enableCursorTrackingCheckbox.checked = false;
+      }
+    });
+
+    // Handle countdown checkbox
+    enableCountdownCheckbox.addEventListener('change', () => {
+      updateTourConfig();
+      log(`Countdown ${enableCountdownCheckbox.checked ? 'enabled' : 'disabled'}`, 'info');
+    });
+
+    // Handle countdown seconds input
+    countdownSecondsInput.addEventListener('change', () => {
+      updateTourConfig();
+      log(`Countdown seconds updated to ${countdownSecondsInput.value}`, 'info');
+    });
+
+    // Handle zoom checkbox
+    enableZoomCheckbox.addEventListener('change', (e) => {
+      const enabled = e.target.checked;
+      try {
+        engine.setZoomEnabled(enabled);
+        updateTourConfig();
+        log(`Zoom ${enabled ? 'enabled' : 'disabled'}`, 'info');
+      } catch (error) {
+        log(`Failed to toggle zoom: ${error.message}`, 'error');
+        enableZoomCheckbox.checked = false;
+      }
+    });
+
+    // Toast messages are automatically handled by the engine
+    // Button alerts are intercepted and shown as toast notifications
+
+    // Initial UI update
+    updateUI();
+    log('Demo page loaded. Click "Start Tour" to begin.', 'info');
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vue Demo - Tour Runtime</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      color: #42b983;
+      margin-bottom: 20px;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .btn-primary {
+      background: #42b983;
+      color: white;
+    }
+
+    .btn-secondary {
+      background: #35495e;
+      color: white;
+    }
+
+    .btn-danger {
+      background: #e74c3c;
+      color: white;
+    }
+
+    .card {
+      background: #f9fafb;
+      padding: 20px;
+      border-radius: 6px;
+      margin: 15px 0;
+      border: 1px solid #e5e7eb;
+    }
+
+    .card h3 {
+      color: #1f2937;
+      margin-bottom: 10px;
+    }
+
+    input {
+      padding: 10px;
+      border: 2px solid #e5e7eb;
+      border-radius: 6px;
+      font-size: 14px;
+      width: 100%;
+      max-width: 300px;
+      margin: 10px 0;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #42b983;
+    }
+
+    .status {
+      background: #eff6ff;
+      padding: 15px;
+      border-radius: 6px;
+      margin: 20px 0;
+      border-left: 4px solid #42b983;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script type="module">
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          status: 'Ready to start tour',
+          engine: null,
+          videoStatus: '',
+          ttsStatus: ''
+        };
+      },
+      async mounted() {
+        // Dynamically import TourEngine
+        const module = await import('../../dist/core/index.js');
+        const { TourEngine } = module;
+        
+        this.engine = new TourEngine();
+
+        // Note: Caption durations are now fallback minimums. Captions advance automatically
+        // when text-to-speech finishes reading them. Duration is only used as a timeout
+        // if TTS is disabled or fails.
+        const tourConfig = {
+          id: 'vue-demo-tour',
+          name: 'Vue Demo Tour',
+          version: '1.0.0',
+          settings: {
+            ui: {
+              cssVariables: {
+                '--tour-caption-bg': 'rgba(17, 24, 39, 0.92)',
+                '--tour-caption-color': '#ffffff',
+                '--tour-module-bg': 'rgba(59, 130, 246, 0.92)',
+                '--tour-module-color': '#ffffff',
+                '--tour-watermark-bg': 'rgba(0, 0, 0, 0.45)',
+                '--tour-watermark-color': 'rgba(255, 255, 255, 0.92)',
+              },
+              watermark: {
+                enabled: true,
+                text: 'Generated with IDE Tour Demo',
+                position: 'bottom-right',
+                opacity: 0.75,
+              }
+            }
+          },
+          modules: [
+            {
+              id: 'module-1',
+              name: 'Welcome',
+              captions: [
+                {
+                  id: 'caption-1',
+                  text: 'Welcome to the Vue demo! This tour demonstrates the tour runtime in a Vue application.',
+                  duration: 3000,
+                  approved: true,
+                  approvedBy: 'demo@example.com',
+                  approvedAt: new Date().toISOString()
+                }
+              ]
+            },
+            {
+              id: 'module-2',
+              name: 'Buttons',
+              captions: [
+                {
+                  id: 'caption-2',
+                  text: 'These are action buttons. The primary button is highlighted.',
+                  targetSelector: '#primary-button',
+                  duration: 3000,
+                  approved: true,
+                  approvedBy: 'demo@example.com',
+                  approvedAt: new Date().toISOString()
+                },
+                {
+                  id: 'caption-3',
+                  text: 'This is a secondary button with a different style.',
+                  targetSelector: '#secondary-button',
+                  duration: 3000,
+                  approved: true,
+                  approvedBy: 'demo@example.com',
+                  approvedAt: new Date().toISOString()
+                }
+              ]
+            },
+            {
+              id: 'module-3',
+              name: 'Input Field',
+              captions: [
+                {
+                  id: 'caption-4',
+                  text: 'This is an input field where users can enter text. Watch as I fill it with an example name: Vue User.',
+                  targetSelector: '#demo-input',
+                  duration: 5000,
+                  approved: true,
+                  approvedBy: 'demo@example.com',
+                  approvedAt: new Date().toISOString(),
+                  fillInput: {
+                    value: 'Vue User',
+                    animationSpeed: 80,
+                    triggerEvents: true,
+                    focus: true,
+                    clearFirst: true
+                  }
+                }
+              ]
+            },
+            {
+              id: 'module-3b',
+              name: 'Button Click Demo',
+              captions: [
+                {
+                  id: 'caption-4b',
+                  text: 'Now let me click this button to demonstrate button interactions during the tour.',
+                  targetSelector: '#demo-button-1',
+                  duration: 3500,
+                  approved: true,
+                  approvedBy: 'demo@example.com',
+                  approvedAt: new Date().toISOString(),
+                  action: {
+                    type: 'click',
+                    selector: '#demo-button-1',
+                    delay: 1000,
+                    waitAfter: 500
+                  },
+                  readText: {
+                    selector: '#demo-button-1',
+                    prefix: 'The button text is: ',
+                    suffix: '. This text was read from the element.'
+                  }
+                }
+              ]
+            },
+            {
+              id: 'module-4',
+              name: 'Conclusion',
+              captions: [
+                {
+                  id: 'caption-5',
+                  text: 'That\'s the end of the tour! The tour runtime works seamlessly with Vue.',
+                  duration: 2500,
+                  approved: true,
+                  approvedBy: 'demo@example.com',
+                  approvedAt: new Date().toISOString()
+                }
+              ]
+            }
+          ]
+        };
+
+        this.engine.initialize(tourConfig);
+
+        // Enable video recording by default
+        try {
+          this.engine.setVideoRecordingEnabled(true, {
+            videoFileName: 'vue-demo-tour',
+            includeMicrophone: false, // Set to true if you want microphone audio too
+            // Optional: Add subtle background music
+            // backgroundMusicUrl: '/path/to/background-music.mp3',
+            // backgroundMusicVolume: 0.15, // Subtle background music (15% volume)
+          });
+          this.videoStatus = '✅ Ready to record: When dialog appears: 1) Select the current Chrome TAB (should be visible), 2) Tab audio will be automatically captured (includes TTS), 3) Recording starts ONLY after tab selection. 💡 The current tab should now be visible.';
+        } catch (error) {
+          this.videoStatus = `❌ ${error.message}`;
+        }
+
+        // Load audio file map if available
+        (async () => {
+          try {
+            const audioMapPath = './audio/vue-demo-tour-audio-map.json';
+            const response = await fetch(audioMapPath);
+            if (response.ok) {
+              const audioMap = await response.json();
+              const ttsManager = this.engine.getTextToSpeechManager();
+              if (ttsManager) {
+                // Convert relative paths to absolute paths
+                const basePath = new URL(audioMapPath, window.location.href).href.replace(/[^/]*$/, '');
+                const resolvedMap = {};
+                const readTextMap = {};
+                
+                for (const [captionId, audioPath] of Object.entries(audioMap)) {
+                  const resolvedPath = new URL(audioPath, basePath).href;
+                  // Separate readText audio files (ending with -readtext)
+                  if (captionId.endsWith('-readtext')) {
+                    readTextMap[captionId] = resolvedPath;
+                  } else {
+                    resolvedMap[captionId] = resolvedPath;
+                  }
+                }
+                
+                ttsManager.setAudioFileMap(resolvedMap);
+                if (Object.keys(readTextMap).length > 0) {
+                  ttsManager.setReadTextAudioFileMap(readTextMap);
+                }
+                this.ttsStatus = '✅ Pre-generated audio files loaded';
+              }
+            }
+          } catch (error) {
+            // Silently fail - will use Web Speech API fallback
+          }
+        })();
+
+        // Check TTS support and update UI
+        try {
+          const { TextToSpeechManager } = await import('../../dist/core/index.js');
+          if (TextToSpeechManager.isSupported()) {
+            if (this.ttsStatus === '') {
+              this.ttsStatus = '✅ Text-to-speech is available';
+            }
+          } else {
+            this.ttsStatus = '❌ Text-to-speech not supported in this browser';
+          }
+        } catch (error) {
+          if (this.ttsStatus === '') {
+            this.ttsStatus = '⚠️ Could not check TTS support';
+          }
+        }
+
+        // Listen to events
+        this.engine.getEventBus().on('tour:start', () => {
+          this.status = 'Tour started';
+        });
+
+        this.engine.getEventBus().on('tour:complete', () => {
+          this.status = 'Tour completed! You can restart by clicking "Start Tour" again.';
+        });
+
+        this.engine.getEventBus().on('tour:restart', () => {
+          this.status = 'Tour restarting...';
+        });
+
+        this.engine.getEventBus().on('tour:stop', () => {
+          this.status = 'Tour stopped';
+        });
+
+        this.engine.getEventBus().on('video:export', (payload) => {
+          this.videoStatus = `✅ Video exported: ${payload.fileName}`;
+        });
+
+        this.engine.getEventBus().on('video:start', () => {
+          this.videoStatus = '🔴 Recording in progress...';
+        });
+
+        this.engine.getEventBus().on('video:stop', () => {
+          this.videoStatus = '⏹️ Recording stopped';
+        });
+
+        this.engine.getEventBus().on('video:warning', (payload) => {
+          this.videoStatus = `⚠️ ${payload.message}`;
+        });
+
+        this.engine.getEventBus().on('error', (payload) => {
+          if (payload.context?.action?.startsWith('video:')) {
+            // Enhanced error display with diagnostics
+            let errorMessage = payload.error.message;
+            
+            // Add helpful context based on error reason
+            if (payload.context?.reason) {
+              const reason = payload.context.reason;
+              if (reason === 'recording_never_started') {
+                errorMessage += ' 💡 Tip: Make sure video recording is enabled before starting the tour.';
+              } else if (reason === 'recording_not_active') {
+                errorMessage += ' 💡 Tip: The browser may have denied screen recording permission. Check browser settings.';
+              } else if (reason === 'no_chunks') {
+                errorMessage += ' 💡 Tip: Recording may have ended too quickly or permission was denied.';
+                // Log diagnostics to console for debugging
+                if (payload.context.diagnostics) {
+                  console.error('Video recording diagnostics:', payload.context.diagnostics);
+                }
+              } else if (reason === 'start_failed') {
+                if (payload.context.errorName === 'NotAllowedError' || payload.context.errorName === 'PermissionDeniedError') {
+                  errorMessage += ' 💡 Tip: Please allow screen sharing when prompted by your browser.';
+                } else if (payload.context.errorName === 'AbortError') {
+                  errorMessage += ' 💡 Tip: Screen sharing was cancelled. Please try again and select a screen/window to share.';
+                }
+              }
+            }
+            
+            this.videoStatus = `❌ ${errorMessage}`;
+          }
+        });
+      },
+      beforeUnmount() {
+        if (this.engine) {
+          this.engine.stop();
+        }
+      },
+          methods: {
+            handleDemoClick() {
+              alert('Demo Button 1 clicked!');
+            },
+            startTour() {
+          if (this.engine) {
+            this.engine.start().catch(err => {
+              this.status = `Error: ${err.message}`;
+            });
+          }
+        },
+        stopTour() {
+          if (this.engine) {
+            this.engine.stop();
+          }
+        },
+      },
+      template: `
+        <div class="container">
+          <h1>🖖 Vue Demo - Tour Runtime</h1>
+          
+          <div class="status">
+            <strong>Status:</strong> {{ status }}
+          </div>
+
+          <div class="button-group">
+            <button id="primary-button" class="btn-primary" @click="startTour">
+              Start Tour
+            </button>
+            <button id="secondary-button" class="btn-secondary" @click="stopTour">
+              Stop Tour
+            </button>
+            <div class="card" style="margin-top: 20px;">
+              <h3>Demo Buttons (for tour actions)</h3>
+              <div class="button-group">
+                <button id="demo-button-1" class="btn-primary" @click="handleDemoClick">
+                  Demo Button 1
+                </button>
+              </div>
+              <div style="margin-top: 15px; padding: 10px; background: #f3f4f6; border-radius: 6px;">
+                <strong>Button Text:</strong> <span id="button-text-content">Click a button to see its text</span>
+              </div>
+            </div>
+            <button class="btn-danger" @click="stopTour">
+              Reset
+            </button>
+          </div>
+
+          <div class="card">
+            <h3>Feature Card</h3>
+            <p>This is a feature card demonstrating Vue components.</p>
+            <input id="demo-input" type="text" placeholder="Enter your name" />
+          </div>
+
+          <div class="card">
+            <h3>About</h3>
+            <p>This demo shows how the tour runtime works with Vue. The tour highlights Vue-rendered elements using CSS selectors.</p>
+          </div>
+
+          <div class="card" style="margin-top: 20px;">
+            <div style="background: #d1fae5; border-left: 4px solid #10b981; padding: 12px; margin-bottom: 15px; border-radius: 4px;">
+              <p style="margin: 0; font-size: 13px; color: #065f46;">
+                <strong>✅ Audio Mixing:</strong> Tab audio (includes TTS) is captured directly. Additional sources (microphone, background music) are mixed using Web Audio API. 
+                Select the <strong>current Chrome tab</strong> when prompted - no need to enable "Share system audio"!
+              </p>
+            </div>
+            <div style="margin-bottom: 15px;">
+              <p style="margin: 0; font-size: 14px; font-weight: bold; color: #1f2937; margin-bottom: 8px;">
+                📹 Video Recording: Enabled by default
+              </p>
+              <p v-if="videoStatus" :style="{ 
+                marginTop: '10px', 
+                fontSize: '14px', 
+                color: videoStatus.includes('✅') ? '#10b981' : videoStatus.includes('❌') ? '#ef4444' : videoStatus.includes('⚠️') ? '#f59e0b' : '#666',
+                fontWeight: videoStatus.includes('⚠️') || videoStatus.includes('CRITICAL') ? 'bold' : 'normal'
+              }">
+                {{ videoStatus }}
+              </p>
+            </div>
+            <div style="margin-top: 15px;">
+              <p style="margin: 0; font-size: 14px; font-weight: bold; color: #1f2937; margin-bottom: 8px;">
+                🔊 Text-to-Speech: Enabled by default
+              </p>
+              <p v-if="ttsStatus" :style="{ marginTop: '10px', fontSize: '14px', color: ttsStatus.includes('✅') || ttsStatus.includes('🔊') ? '#10b981' : ttsStatus.includes('❌') ? '#ef4444' : '#666' }">
+                {{ ttsStatus }}
+              </p>
+            </div>
+          </div>
+        </div>
+      `
+    }).mount('#app');
+  </script>
+</body>
+</html>
+

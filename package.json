@@ -1,0 +1,26 @@
+{
+  "name": "ide-based-tour-demo",
+  "version": "1.0.0",
+  "description": "Framework-agnostic JavaScript product tour & demo runtime",
+  "type": "module",
+  "main": "./dist/core/index.js",
+  "types": "./dist/core/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "type-check": "tsc --noEmit",
+    "demo": "npm run build && echo 'Build complete! Now run: ./run-demo.sh'",
+    "generate-audio": "node scripts/generate-audio.js"
+  },
+  "keywords": [
+    "tour",
+    "demo",
+    "onboarding",
+    "framework-agnostic"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}
+

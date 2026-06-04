@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>React Demo - Tour Runtime</title>
+  <!-- 
+    Note: This demo uses Babel Standalone for in-browser JSX transformation.
+    The warning about precompiling is expected and can be ignored for demos.
+    In production, you would use a build tool like Vite, Webpack, or Create React App.
+  -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      color: #2563eb;
+      margin-bottom: 20px;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .btn-primary {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .btn-secondary {
+      background: #10b981;
+      color: white;
+    }
+
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+    }
+
+    .card {
+      background: #f9fafb;
+      padding: 20px;
+      border-radius: 6px;
+      margin: 15px 0;
+      border: 1px solid #e5e7eb;
+    }
+
+    .card h3 {
+      color: #1f2937;
+      margin-bottom: 10px;
+    }
+
+    input {
+      padding: 10px;
+      border: 2px solid #e5e7eb;
+      border-radius: 6px;
+      font-size: 14px;
+      width: 100%;
+      max-width: 300px;
+      margin: 10px 0;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+
+    .status {
+      background: #eff6ff;
+      padding: 15px;
+      border-radius: 6px;
+      margin: 20px 0;
+      border-left: 4px solid #3b82f6;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="module">
+    // Import TourEngine first and wait for it
+    const { TourEngine } = await import('../../dist/core/index.js');
+    
+    // Make TourEngine available globally for Babel script
+    window.TourEngine = TourEngine;
+    
+    // Signal that TourEngine is ready
+    window.TourEngineReady = true;
+    
+    // Dispatch custom event to notify React component
+    window.dispatchEvent(new CustomEvent('tourEngineReady'));
+  </script>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    function App() {
+      const [status, setStatus] = useState('Loading tour engine...');
+      const [engineReady, setEngineReady] = useState(false);
+      const [videoStatus, setVideoStatus] = useState('');
+      const [ttsStatus, setTtsStatus] = useState('');
+      const engineRef = useRef(null);
+
+      useEffect(() => {
+        let mounted = true;
+        
+        const initializeTour = () => {
+          if (!window.TourEngine || engineRef.current || !mounted) {
+            return;
+          }
+
+          try {
+            const engine = new window.TourEngine();
+            engineRef.current = engine;
+
+            // Note: Caption durations are now fallback minimums. Captions advance automatically
+            // when text-to-speech finishes reading them. Duration is only used as a timeout
+            // if TTS is disabled or fails.
+            const tourConfig = {
+            id: 'react-demo-tour',
+            name: 'React Demo Tour',
+            version: '1.0.0',
+            settings: {
+              ui: {
+                cssVariables: {
+                  '--tour-caption-bg': 'rgba(17, 24, 39, 0.92)',
+                  '--tour-caption-color': '#ffffff',
+                  '--tour-module-bg': 'rgba(59, 130, 246, 0.92)',
+                  '--tour-module-color': '#ffffff',
+                  '--tour-watermark-bg': 'rgba(0, 0, 0, 0.45)',
+                  '--tour-watermark-color': 'rgba(255, 255, 255, 0.92)',
+                },
+                watermark: {
+                  enabled: true,
+                  text: 'Generated with IDE Tour Demo',
+                  position: 'bottom-right',
+                  opacity: 0.75,
+                }
+              }
+            },
+            modules: [
+              {
+                id: 'module-1',
+                name: 'Welcome',
+                captions: [
+                  {
+                    id: 'caption-1',
+                    text: 'Welcome to the React demo! This tour demonstrates the tour runtime in a React application.',
+                    duration: 3000,
+                    approved: true,
+                    approvedBy: 'demo@example.com',
+                    approvedAt: new Date().toISOString()
+                  }
+                ]
+              },
+              {
+                id: 'module-2',
+                name: 'Buttons',
+                captions: [
+                  {
+                    id: 'caption-2',
+                    text: 'These are action buttons. The primary button is highlighted.',
+                    targetSelector: '#primary-button',
+                    duration: 3000,
+                    approved: true,
+                    approvedBy: 'demo@example.com',
+                    approvedAt: new Date().toISOString()
+                  },
+                  {
+                    id: 'caption-3',
+                    text: 'This is a secondary button with a different style.',
+                    targetSelector: '#secondary-button',
+                    duration: 3000,
+                    approved: true,
+                    approvedBy: 'demo@example.com',
+                    approvedAt: new Date().toISOString()
+                  }
+                ]
+              },
+              {
+                id: 'module-3',
+                name: 'Input Field',
+                captions: [
+                  {
+                    id: 'caption-4',
+                    text: 'This is an input field where users can enter text. Watch as I fill it with an example name: React User.',
+                    targetSelector: '#demo-input',
+                    duration: 5000,
+                    approved: true,
+                    approvedBy: 'demo@example.com',
+                    approvedAt: new Date().toISOString(),
+                    fillInput: {
+                      value: 'React User',
+                      animationSpeed: 80,
+                      triggerEvents: true,
+                      focus: true,
+                      clearFirst: true
+                    }
+                  }
+                ]
+              },
+              {
+                id: 'module-3b',
+                name: 'Button Click Demo',
+                captions: [
+                  {
+                    id: 'caption-4b',
+                    text: 'Now let me click this button to demonstrate button interactions during the tour.',
+                    targetSelector: '#demo-button-1',
+                    duration: 3500,
+                    approved: true,
+                    approvedBy: 'demo@example.com',
+                    approvedAt: new Date().toISOString(),
+                    action: {
+                      type: 'click',
+                      selector: '#demo-button-1',
+                      delay: 1000,
+                      waitAfter: 500
+                    },
+                    readText: {
+                      selector: '#demo-button-1',
+                      prefix: 'The button text is: ',
+                      suffix: '. This text was read from the element.'
+                    }
+                  }
+                ]
+              },
+              {
+                id: 'module-4',
+                name: 'About Section',
+                captions: [
+                  {
+                    id: 'caption-4c',
+                    text: 'See the About section for more details.',
+                    targetSelector: '#about-container',
+                    duration: 4000,
+                    approved: true,
+                    approvedBy: 'demo@example.com',
+                    approvedAt: new Date().toISOString(),
+                    readText: {
+                      selector: '#about-container',
+                      prefix: 'About: ',
+                      suffix: 'This demo shows how the tour runtime works with React. The tour highlights React-rendered elements using CSS selectors.'
+                    }
+                  }
+                ]
+              },
+              {
+                id: 'module-5',
+                name: 'Conclusion',
+                captions: [
+                  {
+                    id: 'caption-5',
+                    text: 'That\'s the end of the tour! The tour runtime works seamlessly with React.',
+                    duration: 2500,
+                    approved: true,
+                    approvedBy: 'demo@example.com',
+                    approvedAt: new Date().toISOString()
+                  }
+                ]
+              }
+            ]
+          };
+
+          engine.initialize(tourConfig);
+
+          // Enable video recording by default
+          try {
+            engine.setVideoRecordingEnabled(true, {
+              videoFileName: 'react-demo-tour',
+              includeMicrophone: false, // Set to true if you want microphone audio too
+              // Optional: Add subtle background music
+              // backgroundMusicUrl: '/path/to/background-music.mp3',
+              // backgroundMusicVolume: 0.15, // Subtle background music (15% volume)
+            });
+            if (mounted) {
+              setVideoStatus('✅ Ready to record: When dialog appears: 1) Select the current Chrome TAB (should be visible), 2) Tab audio will be automatically captured (includes TTS), 3) Recording starts ONLY after tab selection. 💡 The current tab should now be visible.');
+            }
+          } catch (error) {
+            if (mounted) {
+              setVideoStatus(`❌ ${error.message}`);
+            }
+          }
+
+          // Load audio file map if available
+          (async () => {
+            try {
+              const audioMapPath = './audio/react-demo-tour-audio-map.json';
+              const response = await fetch(audioMapPath);
+              if (response.ok) {
+                const audioMap = await response.json();
+                const ttsManager = engine.getTextToSpeechManager();
+                if (ttsManager) {
+                  // Convert relative paths to absolute paths
+                  const basePath = new URL(audioMapPath, window.location.href).href.replace(/[^/]*$/, '');
+                  const resolvedMap = {};
+                  const readTextMap = {};
+                  
+                  for (const [captionId, audioPath] of Object.entries(audioMap)) {
+                    const resolvedPath = new URL(audioPath, basePath).href;
+                    // Separate readText audio files (ending with -readtext)
+                    if (captionId.endsWith('-readtext')) {
+                      readTextMap[captionId] = resolvedPath;
+                    } else {
+                      resolvedMap[captionId] = resolvedPath;
+                    }
+                  }
+                  
+                  ttsManager.setAudioFileMap(resolvedMap);
+                  if (Object.keys(readTextMap).length > 0) {
+                    ttsManager.setReadTextAudioFileMap(readTextMap);
+                  }
+                  if (mounted) {
+                    setTtsStatus('✅ Pre-generated audio files loaded');
+                  }
+                }
+              }
+            } catch (error) {
+              // Silently fail - will use Web Speech API fallback
+            }
+          })();
+
+          // Check TTS support and update UI (async IIFE)
+          (async () => {
+            try {
+              const { TextToSpeechManager } = await import('../../dist/core/index.js');
+              if (TextToSpeechManager.isSupported()) {
+                if (mounted) {
+                  // Only set if audio map wasn't loaded
+                  setTtsStatus(prev => prev || '✅ Text-to-speech is available');
+                }
+              } else {
+                if (mounted) {
+                  setTtsStatus('❌ Text-to-speech not supported in this browser');
+                }
+              }
+            } catch (error) {
+              if (mounted) {
+                setTtsStatus(prev => prev || '⚠️ Could not check TTS support');
+              }
+            }
+          })();
+
+          // Listen to events
+          engine.getEventBus().on('tour:start', () => {
+            setStatus('Tour started');
+          });
+
+          engine.getEventBus().on('tour:complete', () => {
+            setStatus('Tour completed! You can restart by clicking "Start Tour" again.');
+          });
+
+          engine.getEventBus().on('tour:restart', () => {
+            if (mounted) {
+              setStatus('Tour restarting...');
+            }
+          });
+
+          engine.getEventBus().on('tour:stop', () => {
+            setStatus('Tour stopped');
+          });
+
+          engine.getEventBus().on('video:export', (payload) => {
+            if (mounted) {
+              setVideoStatus(`✅ Video exported: ${payload.fileName}`);
+            }
+          });
+
+          engine.getEventBus().on('video:start', () => {
+            if (mounted) {
+              setVideoStatus('🔴 Recording in progress...');
+            }
+          });
+
+          engine.getEventBus().on('video:stop', () => {
+            if (mounted) {
+              setVideoStatus('⏹️ Recording stopped');
+            }
+          });
+
+          engine.getEventBus().on('video:warning', (payload) => {
+            if (mounted) {
+              setVideoStatus(`⚠️ ${payload.message}`);
+            }
+          });
+
+            engine.getEventBus().on('error', (payload) => {
+              if (mounted) {
+                setStatus(`Error: ${payload.error.message}`);
+                if (payload.context?.action?.startsWith('video:')) {
+                  // Enhanced error display with diagnostics
+                  let errorMessage = payload.error.message;
+                  
+                  // Add helpful context based on error reason
+                  if (payload.context?.reason) {
+                    const reason = payload.context.reason;
+                    if (reason === 'recording_never_started') {
+                      errorMessage += ' 💡 Tip: Make sure video recording is enabled before starting the tour.';
+                    } else if (reason === 'recording_not_active') {
+                      errorMessage += ' 💡 Tip: The browser may have denied screen recording permission. Check browser settings.';
+                    } else if (reason === 'no_chunks') {
+                      errorMessage += ' 💡 Tip: Recording may have ended too quickly or permission was denied.';
+                      // Log diagnostics to console for debugging
+                      if (payload.context.diagnostics) {
+                        console.error('Video recording diagnostics:', payload.context.diagnostics);
+                      }
+                    } else if (reason === 'start_failed') {
+                      if (payload.context.errorName === 'NotAllowedError' || payload.context.errorName === 'PermissionDeniedError') {
+                        errorMessage += ' 💡 Tip: Please allow screen sharing when prompted by your browser.';
+                      } else if (payload.context.errorName === 'AbortError') {
+                        errorMessage += ' 💡 Tip: Screen sharing was cancelled. Please try again and select a screen/window to share.';
+                      }
+                    }
+                  }
+                  
+                  setVideoStatus(`❌ ${errorMessage}`);
+                }
+              }
+              console.error('Tour error:', payload);
+            });
+          } catch (error) {
+            if (mounted) {
+              setStatus(`Error initializing tour: ${error.message}`);
+            }
+            console.error('Tour initialization error:', error);
+          }
+        };
+
+        // Check if TourEngine is already loaded
+        if (window.TourEngine) {
+          setEngineReady(true);
+          setStatus('Ready to start tour');
+          initializeTour();
+        } else {
+          // Wait for TourEngine to load
+          const handleReady = () => {
+            if (mounted) {
+              setEngineReady(true);
+              setStatus('Ready to start tour');
+              initializeTour();
+            }
+          };
+          
+          window.addEventListener('tourEngineReady', handleReady);
+          
+          // Fallback: check periodically
+          const checkInterval = setInterval(() => {
+            if (window.TourEngine && mounted) {
+              clearInterval(checkInterval);
+              handleReady();
+            }
+          }, 100);
+          
+          return () => {
+            mounted = false;
+            window.removeEventListener('tourEngineReady', handleReady);
+            clearInterval(checkInterval);
+            if (engineRef.current) {
+              engineRef.current.stop();
+            }
+          };
+        }
+
+        return () => {
+          mounted = false;
+          if (engineRef.current) {
+            engineRef.current.stop();
+          }
+        };
+      }, []);
+
+
+      const startTour = () => {
+        if (engineRef.current) {
+          engineRef.current.start().catch(err => {
+            setStatus(`Error: ${err.message}`);
+          });
+        }
+      };
+
+      const stopTour = () => {
+        if (engineRef.current) {
+          engineRef.current.stop();
+        }
+      };
+
+
+
+      return (
+        <div className="container">
+          <h1>⚛️ React Demo - Tour Runtime</h1>
+          
+          <div className="status">
+            <strong>Status:</strong> {status}
+          </div>
+
+          <div className="button-group">
+            <button id="primary-button" className="btn-primary" onClick={startTour}>
+              Start Tour
+            </button>
+            <button id="secondary-button" className="btn-secondary" onClick={stopTour}>
+              Stop Tour
+            </button>
+            <div className="card" style={{marginTop: '20px'}}>
+              <h3>Demo Buttons (for tour actions)</h3>
+              <div className="button-group">
+                <button id="demo-button-1" className="btn-primary" onClick={() => alert('Demo Button 1 clicked!')}>
+                  Demo Button 1
+                </button>
+              </div>
+              <div style={{marginTop: '15px', padding: '10px', background: '#f3f4f6', borderRadius: '6px'}}>
+                <strong>Button Text:</strong> <span id="button-text-content">Click a button to see its text</span>
+              </div>
+            </div>
+            <button className="btn-danger" onClick={stopTour}>
+              Reset
+            </button>
+          </div>
+
+          <div className="card">
+            <h3>Feature Card</h3>
+            <p>This is a feature card demonstrating React components.</p>
+            <input id="demo-input" type="text" placeholder="Enter your name" />
+          </div>
+
+          <div className="card" id="about-container">
+            <h3>About</h3>
+            <p>This demo shows how the tour runtime works with React. The tour highlights React-rendered elements using CSS selectors.</p>
+          </div>
+
+          <div className="card" style={{ marginTop: '20px' }}>
+            <div style={{ background: '#d1fae5', borderLeft: '4px solid #10b981', padding: '12px', marginBottom: '15px', borderRadius: '4px' }}>
+              <p style={{ margin: 0, fontSize: '13px', color: '#065f46' }}>
+                <strong>✅ Audio Mixing:</strong> Tab audio (includes TTS) is captured directly. Additional sources (microphone, background music) are mixed using Web Audio API. 
+                Select the <strong>current Chrome tab</strong> when prompted - no need to enable "Share system audio"!
+              </p>
+            </div>
+            <div style={{ marginBottom: '15px' }}>
+              <p style={{ margin: 0, fontSize: '14px', fontWeight: 'bold', color: '#1f2937', marginBottom: '8px' }}>
+                📹 Video Recording: Enabled by default
+              </p>
+              {videoStatus && (
+                <p style={{ 
+                  marginTop: '10px', 
+                  fontSize: '14px', 
+                  color: videoStatus.includes('✅') ? '#10b981' : videoStatus.includes('❌') ? '#ef4444' : videoStatus.includes('⚠️') ? '#f59e0b' : '#666',
+                  fontWeight: videoStatus.includes('⚠️') || videoStatus.includes('CRITICAL') ? 'bold' : 'normal'
+                }}>
+                  {videoStatus}
+                </p>
+              )}
+            </div>
+            <div style={{ marginTop: '15px' }}>
+              <p style={{ margin: 0, fontSize: '14px', fontWeight: 'bold', color: '#1f2937', marginBottom: '8px' }}>
+                🔊 Text-to-Speech: Enabled by default
+              </p>
+              {ttsStatus && (
+                <p style={{ marginTop: '10px', fontSize: '14px', color: ttsStatus.includes('✅') || ttsStatus.includes('🔊') ? '#10b981' : ttsStatus.includes('❌') ? '#ef4444' : '#666' }}>
+                  {ttsStatus}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Use React 18 createRoot API
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
+

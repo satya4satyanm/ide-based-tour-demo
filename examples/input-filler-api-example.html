@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InputFiller API Examples</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      color: #2563eb;
+      margin-bottom: 10px;
+    }
+
+    .section {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .section h2 {
+      color: #1f2937;
+      margin-bottom: 15px;
+      font-size: 20px;
+    }
+
+    .demo-group {
+      margin-bottom: 30px;
+    }
+
+    .demo-group h3 {
+      color: #374151;
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      color: #4b5563;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    input, textarea {
+      width: 100%;
+      max-width: 400px;
+      padding: 10px;
+      border: 2px solid #e5e7eb;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      background: #3b82f6;
+      color: white;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-right: 10px;
+      margin-bottom: 10px;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: #2563eb;
+    }
+
+    button:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .log {
+      background: #1f2937;
+      color: #e5e7eb;
+      padding: 15px;
+      border-radius: 6px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+      margin-top: 15px;
+    }
+
+    .log-entry {
+      margin-bottom: 5px;
+      padding: 5px;
+      border-radius: 4px;
+    }
+
+    .log-entry.info {
+      color: #60a5fa;
+    }
+
+    .log-entry.success {
+      color: #34d399;
+    }
+
+    .log-entry.error {
+      color: #f87171;
+    }
+
+    .log-entry.warning {
+      color: #fbbf24;
+    }
+
+    .code-block {
+      background: #1f2937;
+      color: #e5e7eb;
+      padding: 15px;
+      border-radius: 6px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      margin-left: 10px;
+    }
+
+    .status.success {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .status.error {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎯 InputFiller API Examples</h1>
+    <p style="color: #6b7280; margin-bottom: 20px;">
+      Comprehensive examples demonstrating InputFiller API usage with different frameworks and scenarios.
+    </p>
+
+    <!-- Basic Usage -->
+    <div class="section">
+      <h2>1. Basic Usage</h2>
+      <div class="demo-group">
+        <h3>Single Input Field</h3>
+        <div class="form-group">
+          <label for="basic-input">Basic Input:</label>
+          <input type="text" id="basic-input" placeholder="Click 'Fill Input' to see it in action">
+        </div>
+        <button onclick="fillBasicInput()">Fill Input</button>
+        <button onclick="clearInput('basic-input')">Clear</button>
+      </div>
+    </div>
+
+    <!-- Configuration Options -->
+    <div class="section">
+      <h2>2. Configuration Options</h2>
+      <div class="demo-group">
+        <h3>Custom Animation Speed</h3>
+        <div class="form-group">
+          <label for="speed-input">Speed Test (100ms per character):</label>
+          <input type="text" id="speed-input" placeholder="Watch the typing speed">
+        </div>
+        <button onclick="fillWithSpeed()">Fill with Custom Speed</button>
+      </div>
+
+      <div class="demo-group">
+        <h3>Clear First Option</h3>
+        <div class="form-group">
+          <label for="clear-input">Input with existing value:</label>
+          <input type="text" id="clear-input" value="Old Value">
+        </div>
+        <button onclick="fillWithClear()">Fill (Clear First)</button>
+        <button onclick="fillWithoutClear()">Fill (Keep Existing)</button>
+      </div>
+
+      <div class="demo-group">
+        <h3>Focus Control</h3>
+        <div class="form-group">
+          <label for="focus-input">Focus Test:</label>
+          <input type="text" id="focus-input" placeholder="Input will be focused">
+        </div>
+        <button onclick="fillWithFocus()">Fill with Focus</button>
+        <button onclick="fillWithoutFocus()">Fill without Focus</button>
+      </div>
+    </div>
+
+    <!-- Multiple Inputs -->
+    <div class="section">
+      <h2>3. Multiple Input Fields</h2>
+      <div class="demo-group">
+        <h3>Form Example</h3>
+        <div class="form-group">
+          <label for="first-name">First Name:</label>
+          <input type="text" id="first-name" placeholder="First name">
+        </div>
+        <div class="form-group">
+          <label for="last-name">Last Name:</label>
+          <input type="text" id="last-name" placeholder="Last name">
+        </div>
+        <div class="form-group">
+          <label for="email">Email:</label>
+          <input type="email" id="email" placeholder="Email address">
+        </div>
+        <button onclick="fillForm()">Fill All Fields</button>
+        <button onclick="clearForm()">Clear Form</button>
+      </div>
+    </div>
+
+    <!-- Textarea -->
+    <div class="section">
+      <h2>4. Textarea Support</h2>
+      <div class="demo-group">
+        <h3>Multi-line Text</h3>
+        <div class="form-group">
+          <label for="textarea">Message:</label>
+          <textarea id="textarea" rows="4" placeholder="Enter your message"></textarea>
+        </div>
+        <button onclick="fillTextarea()">Fill Textarea</button>
+        <button onclick="clearInput('textarea')">Clear</button>
+      </div>
+    </div>
+
+    <!-- Event Handling -->
+    <div class="section">
+      <h2>5. Event Handling</h2>
+      <div class="demo-group">
+        <h3>Input Events (Framework Compatibility)</h3>
+        <div class="form-group">
+          <label for="event-input">Input with Event Listener:</label>
+          <input type="text" id="event-input" placeholder="Watch the console">
+          <div id="event-status" style="margin-top: 10px;"></div>
+        </div>
+        <button onclick="fillWithEvents()">Fill with Events</button>
+        <button onclick="fillWithoutEvents()">Fill without Events</button>
+      </div>
+    </div>
+
+    <!-- Error Handling -->
+    <div class="section">
+      <h2>6. Error Handling</h2>
+      <div class="demo-group">
+        <h3>Invalid Selector</h3>
+        <button onclick="testErrorHandling()">Test Error Handling</button>
+      </div>
+    </div>
+
+    <!-- Event Log -->
+    <div class="section">
+      <h2>7. Event Log</h2>
+      <div id="log" class="log"></div>
+      <button onclick="clearLog()" style="margin-top: 10px;">Clear Log</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { TourEngine } from '../dist/core/index.js';
+
+    // Initialize engine
+    const engine = new TourEngine();
+    const inputFiller = engine.getInputFiller();
+    const eventBus = engine.getEventBus();
+
+    // Logging function
+    function log(message, type = 'info') {
+      const logEl = document.getElementById('log');
+      const entry = document.createElement('div');
+      entry.className = `log-entry ${type}`;
+      entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+      logEl.appendChild(entry);
+      logEl.scrollTop = logEl.scrollHeight;
+      console.log(`[${type.toUpperCase()}] ${message}`);
+    }
+
+    // Set up event listeners
+    eventBus.on('input:fill:start', (payload) => {
+      log(`📝 Starting to fill: ${payload.selector} with "${payload.value}"`, 'info');
+    });
+
+    eventBus.on('input:fill:complete', (payload) => {
+      log(`✅ Successfully filled: ${payload.selector}`, 'success');
+    });
+
+    eventBus.on('input:fill:error', (payload) => {
+      log(`❌ Error filling ${payload.selector}: ${payload.error.message}`, 'error');
+    });
+
+    // Make functions available globally
+    window.fillBasicInput = async () => {
+      try {
+        await inputFiller.fillInput('#basic-input', 'Hello, World!', {
+          animationSpeed: 80,
+          triggerEvents: true,
+          focus: true
+        });
+      } catch (error) {
+        log(`Error: ${error.message}`, 'error');
+      }
+    };
+
+    window.fillWithSpeed = async () => {
+      try {
+        await inputFiller.fillInput('#speed-input', 'This is typed at 100ms per character', {
+          animationSpeed: 100,
+          triggerEvents: true,
+          focus: true
+        });
+      } catch (error) {
+        log(`Error: ${error.message}`, 'error');
+      }
+    };
+
+    window.fillWithClear = async () => {
+      try {
+        await inputFiller.fillInput('#clear-input', 'New Value', {
+          animationSpeed: 80,
+          triggerEvents: true,
+          focus: true,
+          clearFirst: true
+        });
+      } catch (error) {
+        log(`Error: ${error.message}`, 'error');
+      }
+    };
+
+    window.fillWithoutClear = async () => {
+      try {
+        await inputFiller.fillInput('#clear-input', 'Appended', {
+          animationSpeed: 80,
+          triggerEvents: true,
+          focus: true,
+          clearFirst: false
+        });
+      } catch (error) {
+        log(`Error: ${error.message}`, 'error');
+      }
+    };
+
+    window.fillWithFocus = async () => {
+      try {
+        await inputFiller.fillInput('#focus-input', 'Focused and filled', {
+          animationSpeed: 80,
+          triggerEvents: true,
+          focus: true
+        });
+      } catch (error) {
+        log(`Error: ${error.message}`, 'error');
+      }
+    };
+
+    window.fillWithoutFocus = async () => {
+      try {
+        await inputFiller.fillInput('#focus-input', 'Filled without focus', {
+          animationSpeed: 80,
+          triggerEvents: true,
+          focus: false
+        });
+      } catch (error) {
+        log(`Error: ${error.message}`, 'error');
+      }
+    };
+
+    window.fillForm = async () => {
+      try {
+        await inputFiller.fillMultiple([
+          {
+            selector: '#first-name',
+            value: 'John',
+            options: { animationSpeed: 80, triggerEvents: true, focus: true }
+          },
+          {
+            selector: '#last-name',
+            value: 'Doe',
+            options: { animationSpeed: 80, triggerEvents: true, focus: true }
+          },
+          {
+            selector: '#email',
+            value: 'john.doe@example.com',
+            options: { animationSpeed: 80, triggerEvents: true, focus: true }
+          }
+        ]);
+      } catch (error) {
+        log(`Error: ${error.message}`, 'error');
+      }
+    };
+
+    window.fillTextarea = async () => {
+      try {
+        await inputFiller.fillInput('#textarea', 'This is a multi-line textarea example.\nIt supports multiple lines of text.\nPerfect for longer messages!', {
+          animationSpeed: 50,
+          triggerEvents: true,
+          focus: true,
+          clearFirst: true
+        });
+      } catch (error) {
+        log(`Error: ${error.message}`, 'error');
+      }
+    };
+
+    window.fillWithEvents = async () => {
+      const input = document.getElementById('event-input');
+      const status = document.getElementById('event-status');
+      
+      // Set up event listener
+      const handler = (e) => {
+        status.innerHTML = `<span class="status success">Input event triggered! Value: "${e.target.value}"</span>`;
+        log(`Input event detected: "${e.target.value}"`, 'success');
+      };
+      
+      input.addEventListener('input', handler);
+      
+      try {
+        await inputFiller.fillInput('#event-input', 'Events are being triggered!', {
+          animationSpeed: 80,
+          triggerEvents: true,
+          focus: true
+        });
+      } catch (error) {
+        log(`Error: ${error.message}`, 'error');
+      }
+    };
+
+    window.fillWithoutEvents = async () => {
+      const input = document.getElementById('event-input');
+      const status = document.getElementById('event-status');
+      
+      status.innerHTML = `<span class="status error">No events triggered (check console)</span>`;
+      
+      try {
+        await inputFiller.fillInput('#event-input', 'No events triggered', {
+          animationSpeed: 80,
+          triggerEvents: false,
+          focus: true
+        });
+        log('Input filled but no events were triggered', 'warning');
+      } catch (error) {
+        log(`Error: ${error.message}`, 'error');
+      }
+    };
+
+    window.testErrorHandling = async () => {
+      try {
+        await inputFiller.fillInput('#non-existent-input', 'This will fail', {
+          animationSpeed: 80
+        });
+      } catch (error) {
+        log(`Caught error: ${error.message}`, 'error');
+      }
+    };
+
+    window.clearInput = (id) => {
+      const element = document.getElementById(id);
+      if (element) {
+        element.value = '';
+        element.textContent = '';
+        log(`Cleared input: #${id}`, 'info');
+      }
+    };
+
+    window.clearForm = () => {
+      ['first-name', 'last-name', 'email'].forEach(id => {
+        clearInput(id);
+      });
+    };
+
+    window.clearLog = () => {
+      document.getElementById('log').innerHTML = '';
+    };
+
+    // Initial log message
+    log('InputFiller API Examples loaded. Click buttons to test different features.', 'info');
+    log(`InputFiller supported: ${inputFiller.constructor.isSupported()}`, 'success');
+  </script>
+</body>
+</html>
+
